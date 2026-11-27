@@ -39,8 +39,8 @@ jobs:
           context: .
           push: ${{ github.event_name == 'push' }}
           tags: |
-            ghcr.io/${{ github.repository }}-backend:latest
-            ghcr.io/${{ github.repository }}-backend:${{ github.sha }}
+            ghcr.io/anipnipnip/ecommerce-mern-project-backend:latest
+            ghcr.io/anipnipnip/ecommerce-mern-project-backend:${{ github.sha }}
 
       - name: Build and Push Frontend
         uses: docker/build-push-action@v6
@@ -48,5 +48,5 @@ jobs:
           context: ./client
           push: ${{ github.event_name == 'push' }}
           tags: |
-            ghcr.io/${{ github.repository }}-frontend:latest
-            ghcr.io/${{ github.repository }}-frontend:${{ github.sha }}
+            ghcr.io/anipnipnip/ecommerce-mern-project-frontend:latest
+            ghcr.io/anipnipnip/ecommerce-mern-project-frontend:${{ github.sha }}
