@@ -12,7 +12,7 @@ const Orders = () => {
 
   const getOrders = async () => {
     try {
-      const { data } = await axios("http://localhost:8080/api/v1/auth/orders");
+      const { data } = await axios("/api/v1/auth/orders");
       setOrders(data);
     } catch (error) {
       console.log(error);
@@ -63,7 +63,7 @@ const Orders = () => {
                         <div className="items">
                           <div className="item-img">
                             <img
-                              src={`http://localhost:8080/api/v1/product/product-photo/${p._id}`}
+                              src={`/api/v1/product/product-photo/${p._id}`}
                               alt={p.name}
                               width={"200px"}
                               height={"200px"}

@@ -1,5 +1,16 @@
-# Ignore node_modules directory
+# Dependencies
 node_modules/
+client/node_modules/
 
-# Ignore .env file
+# Environment variables
 .env
+.env.*
+client/.env
+client/.env.*
+
+# Build output
+client/dist/
+
+# Logs
+npm-debug.log*
+.DS_Store

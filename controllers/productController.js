@@ -8,13 +8,20 @@ import dotenv from "dotenv";
 
 dotenv.config();
 
-// Payment gateway
-var gateway = new braintree.BraintreeGateway({
-  environment: braintree.Environment.Sandbox,
-  merchantId: process.env.BRAINTREE_MERCHANT_ID,
-  publicKey: process.env.BRAINTREE_PUBLIC_KEY,
-  privateKey: process.env.BRAINTREE_PRIVATE_KEY,
-});
+// Payment gateway (optional)
+const isBraintreeConfigured =
+  process.env.BRAINTREE_MERCHANT_ID &&
+  process.env.BRAINTREE_PUBLIC_KEY &&
+  process.env.BRAINTREE_PRIVATE_KEY;
+
+var gateway = isBraintreeConfigured
+  ? new braintree.BraintreeGateway({
+      environment: braintree.Environment.Sandbox,
+      merchantId: process.env.BRAINTREE_MERCHANT_ID,
+      publicKey: process.env.BRAINTREE_PUBLIC_KEY,
+      privateKey: process.env.BRAINTREE_PRIVATE_KEY,
+    })
+  : null;
 
 export const createProductController = async (req, res) => {
   try {
@@ -337,27 +344,47 @@ export const productCategoryController = async (req, res) => {
 // token
 export const braintreeTokenController = async (req, res) => {
   try {
+    if (!gateway) {
+      return res.status(503).send({
+        success: false,
+        message: "Braintree payment is not configured",
+      });
+    }
+
     gateway.clientToken.generate({}, function (err, response) {
       if (err) {
-        res.status(500).send(err);
-      } else {
-        res.send(response);
+        return res.status(500).send(err);
       }
+
+      return res.send(response);
     });
   } catch (error) {
     console.log(error);
+    return res.status(500).send({
+      success: false,
+      message: "Error generating Braintree token",
+    });
   }
 };
 
 // payments
 export const braintreePaymentController = async (req, res) => {
   try {
+    if (!gateway) {
+      return res.status(503).send({
+        success: false,
+        message: "Braintree payment is not configured",
+      });
+    }
+
     const { cart, nonce } = req.body;
     let total = 0;
+
     cart.map((i) => {
       total += i.price;
     });
-    let newTransaction = gateway.transaction.sale(
+
+    gateway.transaction.sale(
       {
         amount: total,
         paymentMethodNonce: nonce,
@@ -365,20 +392,31 @@ export const braintreePaymentController = async (req, res) => {
           submitForSettlement: true,
         },
       },
-      function (error, result) {
-        if (result) {
-          const order = new orderModel({
-            products: cart,
-            payment: result,
-            buyer: req.user._id,
-          }).save();
-          res.json({ ok: true });
-        } else {
-          res.status(500).send(error);
+      async function (error, result) {
+        if (result && result.success) {
+          try {
+            const order = new orderModel({
+              products: cart,
+              payment: result,
+              buyer: req.user._id,
+            });
+
+            await order.save();
+            return res.json({ ok: true });
+          } catch (saveError) {
+            console.log(saveError);
+            return res.status(500).send(saveError);
+          }
         }
+
+        return res.status(500).send(error || result);
       }
     );
   } catch (error) {
     console.log(error);
+    return res.status(500).send({
+      success: false,
+      message: "Error processing Braintree payment",
+    });
   }
 };

@@ -1,0 +1,17 @@
+node_modules
+client/node_modules
+
+
+.git
+.github
+
+.env
+.env.*
+
+client/.env
+client/.env.*
+
+client/dist
+
+npm-debug.log*
+.DS_Store
