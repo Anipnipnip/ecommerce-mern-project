@@ -1,0 +1,25 @@
+name: Docker CI
+
+on:
+  push:
+    branches:
+      - devops
+
+  pull_request:
+    branches:
+      - devops
+
+jobs:
+  build:
+    name: Build Docker Images
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Build Backend Image
+        run: docker build -t ecommerce-backend:test .
+
+      - name: Build Frontend Image
+        run: docker build -t ecommerce-frontend:test ./client
